@@ -15,9 +15,9 @@
 ## 준비물 및 경로
 
 - 제2교시 실습을 마친 Windows 11, Docker Desktop, PowerShell, Hermes Agent 환경
-- Docker Compose 경로: `C:\AI-Native\hermes-training-v2`
-- 교육생 작업 공간: `C:\AI-Native\work-request-manager-v2` (컨테이너 `/workspace`)
-- `lesson03.zip`: 배포 디렉터리 `C:\AI-Native\work-request-manager-distribution` 또는 `Downloads`
+- Docker Compose 경로: `D:\hongdonjoo\hermes\hermes-training-v2`
+- 교육생 작업 공간: `D:\hongdonjoo\hermes\work-request-manager-v2` (컨테이너 `/workspace`)
+- `lesson03.zip`: 배포 디렉터리 `D:\hongdonjoo\hermes\work-request-manager-distribution` 또는 `Downloads`
 - Hermes Dashboard: <http://127.0.0.1:9120/>
 
 > 기존 `AGENTS.md`, `progress.md`, `handoff.md` 및 제2교시 산출물을 삭제하거나 덮어쓰지 않는다. PowerShell 명령은 **각각의 `& {`부터 마지막 `}`까지 전체를 한 번에 복사해 실행**한다. 모든 `PASS`는 해당 검사 범위에 한정된다.
@@ -29,8 +29,8 @@
 ```powershell
 & {
     $ErrorActionPreference = 'Stop'
-    $targetPath = 'C:\AI-Native\work-request-manager-v2'
-    $distributionZip = 'C:\AI-Native\work-request-manager-distribution\lesson03.zip'
+    $targetPath = 'D:\hongdonjoo\hermes\work-request-manager-v2'
+    $distributionZip = 'D:\hongdonjoo\hermes\work-request-manager-distribution\lesson03.zip'
     $downloadZip = Join-Path $HOME 'Downloads\lesson03.zip'
 
     Write-Host '=== Lesson 03 Starter ==='
@@ -113,11 +113,11 @@ specs/requirements.md
 ```powershell
 & {
     $ErrorActionPreference = 'Stop'
-    $zipPath = 'C:\AI-Native\work-request-manager-distribution\lesson03.zip'
+    $zipPath = 'D:\hongdonjoo\hermes\work-request-manager-distribution\lesson03.zip'
     if (-not (Test-Path -LiteralPath $zipPath -PathType Leaf)) {
         $zipPath = Join-Path $HOME 'Downloads\lesson03.zip'
     }
-    $targetPath = 'C:\AI-Native\work-request-manager-v2'
+    $targetPath = 'D:\hongdonjoo\hermes\work-request-manager-v2'
     $expected = @(
         'contracts/openapi.json',
         'design/tokens.json',
@@ -250,7 +250,7 @@ AI Work Request Manager 2.0의 고정 API·데이터·UI 계약을 분석해줘.
 ```powershell
 & {
     $ErrorActionPreference = 'Stop'
-    Set-Location 'C:\AI-Native\hermes-training-v2'
+    Set-Location 'D:\hongdonjoo\hermes\hermes-training-v2'
     Write-Host '=== Lesson 03 JSON Contract Validation ==='
 
     $pythonCode = @'
@@ -410,9 +410,9 @@ handoff.md에 반영할 사항:
 ```powershell
 & {
     $ErrorActionPreference = 'Stop'
-    Set-Location 'C:\AI-Native\hermes-training-v2'
+    Set-Location 'D:\hongdonjoo\hermes\hermes-training-v2'
     Write-Host '=== Lesson 03 Handoff Validation ==='
-    $script = 'C:\AI-Native\work-request-manager-v2\scripts\verify-handoff.py'
+    $script = 'D:\hongdonjoo\hermes\work-request-manager-v2\scripts\verify-handoff.py'
     if (-not (Test-Path -LiteralPath $script -PathType Leaf)) {
         throw "검증 스크립트가 없습니다: $script"
     }

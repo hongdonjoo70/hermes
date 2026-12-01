@@ -15,8 +15,8 @@
 ## 준비물 및 실행 규칙
 
 - Hermes Dashboard: <http://127.0.0.1:9120/>, 모델 `z-ai/glm-5.3-flash`, Reasoning `medium`
-- Docker Compose: `C:\AI-Native\hermes-training-v2`
-- 프로젝트 디렉터리: `C:\AI-Native\work-request-manager-v2` = Hermes 내부 `/workspace`
+- Docker Compose: `D:\hongdonjoo\hermes\hermes-training-v2`
+- 프로젝트 디렉터리: `D:\hongdonjoo\hermes\work-request-manager-v2` = Hermes 내부 `/workspace`
 - Starter: `lesson05.zip` (배포 폴더 또는 `Downloads`)
 - 기존 `AGENTS.md`, 계약·명세·테스트·계획 문서는 보존한다.
 - **PowerShell은 각 `& {` 블록 전체를 한 번에 복사해 실행한다.** Hermes Agent 프롬프트는 별도 텍스트 블록으로 입력한다.
@@ -27,8 +27,8 @@
 ```powershell
 & {
     $ErrorActionPreference = 'Stop'
-    $root = 'C:\AI-Native\work-request-manager-v2'
-    $distributionZip = 'C:\AI-Native\work-request-manager-distribution\lesson05.zip'
+    $root = 'D:\hongdonjoo\hermes\work-request-manager-v2'
+    $distributionZip = 'D:\hongdonjoo\hermes\work-request-manager-distribution\lesson05.zip'
     $downloadZip = Join-Path $HOME 'Downloads\lesson05.zip'
 
     if (Test-Path -LiteralPath $distributionZip -PathType Leaf) { $zipPath = $distributionZip }
@@ -74,8 +74,8 @@ ZIP 파일은 **고정 API 테스트 1개**를 포함한다. 기존 파일이 �
 ```powershell
 & {
     $ErrorActionPreference = 'Stop'
-    $root = 'C:\AI-Native\work-request-manager-v2'
-    $distributionZip = 'C:\AI-Native\work-request-manager-distribution\lesson05.zip'
+    $root = 'D:\hongdonjoo\hermes\work-request-manager-v2'
+    $distributionZip = 'D:\hongdonjoo\hermes\work-request-manager-distribution\lesson05.zip'
     $downloadZip = Join-Path $HOME 'Downloads\lesson05.zip'
     if (Test-Path -LiteralPath $distributionZip -PathType Leaf) { $zipPath = $distributionZip }
     elseif (Test-Path -LiteralPath $downloadZip -PathType Leaf) { $zipPath = $downloadZip }
@@ -228,7 +228,7 @@ Hermes 컨테이너에는 Node.js와 npm이 있으나 `/workspace/node_modules`�
 ```powershell
 & {
     $ErrorActionPreference = 'Stop'
-    Set-Location 'C:\AI-Native\hermes-training-v2'
+    Set-Location 'D:\hongdonjoo\hermes\hermes-training-v2'
     Write-Host '=== Lesson 05 Dependencies ==='
     docker compose exec -T hermes sh -lc '
         set -eu
@@ -260,7 +260,7 @@ Hermes 컨테이너에는 Node.js와 npm이 있으나 `/workspace/node_modules`�
 ```powershell
 & {
     $ErrorActionPreference = 'Stop'
-    Set-Location 'C:\AI-Native\hermes-training-v2'
+    Set-Location 'D:\hongdonjoo\hermes\hermes-training-v2'
     Write-Host '=== Lesson 05 Backend API Verification ==='
     $nodeCode = @'
 import { createApp } from './server/app.js';
@@ -410,7 +410,7 @@ client/src/components/RequestList.tsx, RequestForm.tsx, RequestDetail.tsx.
 ```powershell
 & {
     $ErrorActionPreference = 'Stop'
-    Set-Location 'C:\AI-Native\hermes-training-v2'
+    Set-Location 'D:\hongdonjoo\hermes\hermes-training-v2'
     Write-Host '=== Lesson 05 Frontend Verification ==='
     docker compose exec -T hermes sh -lc '
         set -eu
@@ -438,7 +438,7 @@ client/src/components/RequestList.tsx, RequestForm.tsx, RequestDetail.tsx.
 ```powershell
 & {
     $ErrorActionPreference = 'Stop'
-    Set-Location 'C:\AI-Native\hermes-training-v2'
+    Set-Location 'D:\hongdonjoo\hermes\hermes-training-v2'
     Write-Host '=== Lesson 05 HTTP Startup ==='
     docker compose exec -T hermes sh -lc '
         set -eu
@@ -522,7 +522,7 @@ client/src/components/RequestList.tsx, RequestForm.tsx, RequestDetail.tsx.
 ```powershell
 & {
     $ErrorActionPreference = 'Stop'
-    Set-Location 'C:\AI-Native\hermes-training-v2'
+    Set-Location 'D:\hongdonjoo\hermes\hermes-training-v2'
     Write-Host '=== Lesson 05 Chromium UI ==='
     $js = @'
 const {chromium} = require('playwright');
@@ -575,7 +575,7 @@ const {chromium} = require('playwright');
 ```powershell
 & {
     $ErrorActionPreference = 'Stop'
-    Set-Location 'C:\AI-Native\hermes-training-v2'
+    Set-Location 'D:\hongdonjoo\hermes\hermes-training-v2'
     Write-Host '=== Lesson 05 Browser Integration ==='
     $js = @'
 const {chromium} = require('playwright');
@@ -696,8 +696,8 @@ Closed-loop 최대 3회와 고정 테스트 수정 금지 원칙을 인계하라
 ```powershell
 & {
     $ErrorActionPreference = 'Stop'
-    Set-Location 'C:\AI-Native\hermes-training-v2'
-    $root = 'C:\AI-Native\work-request-manager-v2'
+    Set-Location 'D:\hongdonjoo\hermes\hermes-training-v2'
+    $root = 'D:\hongdonjoo\hermes\work-request-manager-v2'
     $script = Join-Path $root 'scripts\verify-handoff.py'
     if (-not (Test-Path -LiteralPath $script -PathType Leaf)) { throw '인계 검사 스크립트 없음' }
     Write-Host '=== Handoff Structure ==='

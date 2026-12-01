@@ -10,7 +10,7 @@
 - Windows 11, PowerShell 7, Docker Desktop(Linux containers), 인터넷 접속
 - **단 하나의 Starter:** `lesson07_starter_v3.zip` (다운로드 폴더에 저장)
 - 이 ZIP에 **통합 `hermes-training-v3/compose.yaml`이 포함**됩니다. 별도 `lesson07_compose_v3.yaml`을 받거나 YAML을 수동으로 만들지 않습니다.
-- 압축 해제 대상은 `C:\AI-Native\hermes-training-v3` 및 `C:\AI-Native\work-request-manager-v3`입니다.
+- 압축 해제 대상은 `D:\hongdonjoo\hermes\hermes-training-v3` 및 `D:\hongdonjoo\hermes\work-request-manager-v3`입니다.
 - 기존 v2 및 Reference Project에 접근하거나 변경하지 않습니다. 이번 가이드북에서는 삭제·재설치·클린 정리를 진행하지 않습니다.
 - 모든 명령은 `& { ... }` 단일 실행 블록입니다. **한 블록 실행 후 결과를 확인하고 다음 단계로 진행합니다.**
 
@@ -36,10 +36,10 @@
     $ErrorActionPreference = 'Stop'
     Write-Host '=== 신규 설치 사전 점검 ===' -ForegroundColor Cyan
     foreach ($relative in @('hermes-training-v2','work-request-manager-v2','hermes-training-v3','work-request-manager-v3')) {
-        $path = Join-Path 'C:\AI-Native' $relative
+        $path = Join-Path 'D:\hongdonjoo\hermes' $relative
         Write-Host ('{0}: {1}' -f $relative, (Test-Path -LiteralPath $path))
     }
-    foreach ($path in @('C:\AI-Native\hermes-training-v3','C:\AI-Native\work-request-manager-v3')) {
+    foreach ($path in @('D:\hongdonjoo\hermes\hermes-training-v3','D:\hongdonjoo\hermes\work-request-manager-v3')) {
         if (Test-Path -LiteralPath $path) { throw "v3 경로가 이미 존재합니다. 신규 설치 금지: $path" }
     }
     docker compose version
@@ -63,7 +63,7 @@
 ```powershell
 & {
     $ErrorActionPreference = 'Stop'
-    $root = 'C:\AI-Native'
+    $root = 'D:\hongdonjoo\hermes'
     $zipPath = Join-Path $HOME 'Downloads\lesson07_starter_v3.zip'
     $names = @('hermes-training-v3','work-request-manager-v3')
     if (-not (Test-Path -LiteralPath $zipPath -PathType Leaf)) { throw "Starter ZIP 없음: $zipPath" }
@@ -103,8 +103,8 @@
 ```powershell
 & {
     $ErrorActionPreference = 'Stop'
-    $runtime = 'C:\AI-Native\hermes-training-v3'
-    $app = 'C:\AI-Native\work-request-manager-v3'
+    $runtime = 'D:\hongdonjoo\hermes\hermes-training-v3'
+    $app = 'D:\hongdonjoo\hermes\work-request-manager-v3'
     foreach ($relative in @('compose.yaml','.env.example','playwright-service\server.cjs','playwright-service\browser-smoke.cjs')) {
         if (-not (Test-Path -LiteralPath (Join-Path $runtime $relative) -PathType Leaf)) { throw "런타임 파일 누락: $relative" }
     }
@@ -127,7 +127,7 @@
 ```powershell
 & {
     $ErrorActionPreference = 'Stop'
-    $runtime = 'C:\AI-Native\hermes-training-v3'
+    $runtime = 'D:\hongdonjoo\hermes\hermes-training-v3'
     $envPath = Join-Path $runtime '.env'
     if (Test-Path -LiteralPath $envPath) { throw '.env가 이미 있습니다. 덮어쓰지 않습니다.' }
     $passwordBytes = [byte[]]::new(24)
@@ -154,7 +154,7 @@
 ```powershell
 & {
     $ErrorActionPreference = 'Stop'
-    Set-Location 'C:\AI-Native\hermes-training-v3'
+    Set-Location 'D:\hongdonjoo\hermes\hermes-training-v3'
     docker compose pull
     if ($LASTEXITCODE -ne 0) { throw '이미지 다운로드 실패' }
     docker compose up -d --no-build
@@ -172,10 +172,10 @@
 ## 6 — Dashboard 웹 로그인
 
 1. Chrome/Edge에서 **http://127.0.0.1:9130** 접속.
-2. 사용자명 **`student`**와 `C:\AI-Native\hermes-training-v3\.env`의 `DASHBOARD_PASSWORD` 값으로 로그인.
+2. 사용자명 **`student`**와 `D:\hongdonjoo\hermes\hermes-training-v3\.env`의 `DASHBOARD_PASSWORD` 값으로 로그인.
 3. Dashboard 화면과 왼쪽 하단의 **`student` / `via basic`**, **Gateway Status: Running**을 확인.
 
-PowerShell로 `.env`를 편집기에서 열 때는 `notepad 'C:\AI-Native\hermes-training-v3\.env'`를 사용할 수 있으나, **암호 화면이나 내용을 공유하지 마세요.** 인증이 없는 별도의 보호 대상 API가 401을 반환할 수 있으며, 단순 `Authorization: Basic` 헤더의 200/401 결과를 웹 로그인 성공 판정의 대체 수단으로 사용하지 않습니다.
+PowerShell로 `.env`를 편집기에서 열 때는 `notepad 'D:\hongdonjoo\hermes\hermes-training-v3\.env'`를 사용할 수 있으나, **암호 화면이나 내용을 공유하지 마세요.** 인증이 없는 별도의 보호 대상 API가 401을 반환할 수 있으며, 단순 `Authorization: Basic` 헤더의 200/401 결과를 웹 로그인 성공 판정의 대체 수단으로 사용하지 않습니다.
 
 **교육용 판정:** 브라우저에서 로그인하여 `student / via basic`이 나타나면 Dashboard 웹 로그인 PASS. 이 판정은 모든 API의 접근 통제에 대한 보안 감사를 의미하지 않습니다.
 
@@ -192,7 +192,7 @@ PowerShell에서 다음 블록을 **통째로 실행**합니다. `hermes model`�
 ```powershell
 & {
     $ErrorActionPreference = 'Stop'
-    Set-Location 'C:\AI-Native\hermes-training-v3'
+    Set-Location 'D:\hongdonjoo\hermes\hermes-training-v3'
     docker compose exec hermes hermes model
     if ($LASTEXITCODE -ne 0) { throw 'Hermes 모델 설정 실패' }
     Write-Host '[PASS] Hermes 모델 설정 명령 완료' -ForegroundColor Green
@@ -251,7 +251,7 @@ Reasoning effort set to: medium
 ```powershell
 & {
     $ErrorActionPreference = 'Stop'
-    Set-Location 'C:\AI-Native\hermes-training-v3'
+    Set-Location 'D:\hongdonjoo\hermes\hermes-training-v3'
     docker compose exec -T hermes python -c @'
 import json
 import urllib.request
@@ -290,7 +290,7 @@ print('[PASS] AC07-04 / AC07-05')
 ```powershell
 & {
     $ErrorActionPreference = 'Stop'
-    $root = 'C:\AI-Native\work-request-manager-v3'
+    $root = 'D:\hongdonjoo\hermes\work-request-manager-v3'
     foreach ($relative in @('client','server','tests')) {
         $path = Join-Path $root $relative
         if (-not (Test-Path -LiteralPath $path -PathType Container)) { throw "폴더 누락: $relative" }
@@ -375,7 +375,7 @@ client/, server/, tests/ 내부 파일, package.json, Vite 설정 및 앱 소스
 ```powershell
 & {
     $ErrorActionPreference = 'Stop'
-    $root = 'C:\AI-Native\work-request-manager-v3'
+    $root = 'D:\hongdonjoo\hermes\work-request-manager-v3'
     $plans = @('plans\lesson08-requests-plan.md','plans\lesson09-dashboard-plan.md')
     foreach ($relative in $plans) {
         $path = Join-Path $root $relative

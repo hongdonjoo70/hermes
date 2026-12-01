@@ -12,11 +12,11 @@
 ## 1. 실습 디렉터리 생성
 
 ```powershell
-New-Item -ItemType Directory -Force -Path 'C:\AI-Native' | Out-Null
-New-Item -ItemType Directory -Force -Path 'C:\AI-Native\hermes-training-v2' | Out-Null
-New-Item -ItemType Directory -Force -Path 'C:\AI-Native\work-request-manager-v2' | Out-Null
-Set-Location 'C:\AI-Native\hermes-training-v2'
-Get-Item 'C:\AI-Native\hermes-training-v2','C:\AI-Native\work-request-manager-v2' |
+New-Item -ItemType Directory -Force -Path 'D:\hongdonjoo\hermes' | Out-Null
+New-Item -ItemType Directory -Force -Path 'D:\hongdonjoo\hermes\hermes-training-v2' | Out-Null
+New-Item -ItemType Directory -Force -Path 'D:\hongdonjoo\hermes\work-request-manager-v2' | Out-Null
+Set-Location 'D:\hongdonjoo\hermes\hermes-training-v2'
+Get-Item 'D:\hongdonjoo\hermes\hermes-training-v2','D:\hongdonjoo\hermes\work-request-manager-v2' |
   Select-Object FullName,Exists
 ```
 
@@ -37,7 +37,7 @@ docker info --format 'OSType: {{.OSType}} / Architecture: {{.Architecture}}'
 Dashboard 비밀번호와 인증 Secret은 `.env`에 저장한다. API 키는 이 파일에 넣지 않는다.
 
 ```powershell
-Set-Location 'C:\AI-Native\hermes-training-v2'
+Set-Location 'D:\hongdonjoo\hermes\hermes-training-v2'
 $securePassword = Read-Host 'Dashboard password' -AsSecureString
 $password = [System.Net.NetworkCredential]::new('', $securePassword).Password
 if ($password -match '[\r\n]' -or [string]::IsNullOrWhiteSpace($password)) { throw '비밀번호는 비어 있거나 줄바꿈을 포함할 수 없습니다.' }
@@ -63,8 +63,8 @@ Runner는 **허용 목록에 등록된 테스트만** 실행한다. HTTP API는 
 
 ```powershell
 New-Item -ItemType Directory -Force -Path '.\playwright-service' | Out-Null
-New-Item -ItemType Directory -Force -Path 'C:\AI-Native\work-request-manager-v2\e2e' | Out-Null
-New-Item -ItemType Directory -Force -Path 'C:\AI-Native\work-request-manager-v2\test-results' | Out-Null
+New-Item -ItemType Directory -Force -Path 'D:\hongdonjoo\hermes\work-request-manager-v2\e2e' | Out-Null
+New-Item -ItemType Directory -Force -Path 'D:\hongdonjoo\hermes\work-request-manager-v2\test-results' | Out-Null
 ```
 
 ### 4-1. package.json
@@ -245,7 +245,7 @@ services:
     volumes:
       - hermes-data:/opt/data
       - type: bind
-        source: C:/AI-Native/work-request-manager-v2
+        source: D:/hongdonjoo/hermes/work-request-manager-v2
         target: /workspace
     environment:
       HERMES_DASHBOARD: "1"
@@ -265,11 +265,11 @@ services:
     volumes:
       - playwright-runtime:/opt/playwright-runtime
       - type: bind
-        source: C:/AI-Native/hermes-training-v2/playwright-service
+        source: D:/hongdonjoo/hermes/hermes-training-v2/playwright-service
         target: /runner
         read_only: true
       - type: bind
-        source: C:/AI-Native/work-request-manager-v2
+        source: D:/hongdonjoo/hermes/work-request-manager-v2
         target: /workspace
     expose:
       - "3000"
@@ -339,7 +339,7 @@ Hermes Agent Chat에 입력:
 PowerShell에서 독립 확인:
 
 ```powershell
-Test-Path 'C:\AI-Native\work-request-manager-v2\.hermes-write-test.txt'
+Test-Path 'D:\hongdonjoo\hermes\work-request-manager-v2\.hermes-write-test.txt'
 ```
 
 **정상 확인:** Agent가 실제 도구 실행을 보고하고 PowerShell 결과가 `False`.
@@ -356,7 +356,7 @@ docker compose exec -T hermes curl --silent --show-error --max-time 40 `
   -d '{"test":"browser-smoke"}' http://playwright:3000/run
 
 # Windows에서 결과 파일 확인
-Get-Content -Raw -Encoding UTF8 'C:\AI-Native\work-request-manager-v2\test-results\latest.json'
+Get-Content -Raw -Encoding UTF8 'D:\hongdonjoo\hermes\work-request-manager-v2\test-results\latest.json'
 ```
 
 **정상 확인:** 응답 JSON의 `status: PASS`, `exitCode: 0`, `timedOut: false`; `stderr`에 `BROWSER_CLOSE_COMPLETE`, `TEST_COMPLETE`; 결과 파일 존재. `curl`의 종료 코드만으로 테스트 성공을 판단하지 않는다.

@@ -11,7 +11,7 @@ services:
     volumes:
       - hermes-data:/opt/data
       - type: bind
-        source: C:/AI-Native/work-request-manager-v3
+        source: D:/hongdonjoo/hermes/work-request-manager-v3
         target: /workspace
     environment:
       HERMES_DASHBOARD: "1"
@@ -33,11 +33,11 @@ services:
     volumes:
       - playwright-runtime:/opt/playwright-runtime
       - type: bind
-        source: C:/AI-Native/hermes-training-v3/playwright-service
+        source: D:/hongdonjoo/hermes/hermes-training-v3/playwright-service
         target: /runner
         read_only: true
       - type: bind
-        source: C:/AI-Native/work-request-manager-v3
+        source: D:/hongdonjoo/hermes/work-request-manager-v3
         target: /workspace
     expose:
       - "3000"

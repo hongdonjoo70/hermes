@@ -24,7 +24,7 @@
 ### 기본 경로
 
 ```text
-C:\AI-Native\
+D:\hongdonjoo\hermes\
 ├── hermes-training-v3\                 # 제7교시 Docker Compose 환경
 └── work-request-manager-v3\            # 컨테이너 안에서는 /workspace
     ├── AGENTS.md

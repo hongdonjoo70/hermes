@@ -20,7 +20,7 @@
 ### 실습 작업공간
 
 ```text
-C:\AI-Native\
+D:\hongdonjoo\hermes\
 ├── hermes-training-v3\                # 기존 Docker Compose 환경
 └── work-request-manager-v3\           # Docker 내부 /workspace
     ├── AGENTS.md
@@ -53,8 +53,8 @@ Docker 서비스 상태를 확인할 필요가 있을 때만 다음 **읽기 전
 ```powershell
 & {
     $ErrorActionPreference = 'Stop'
-    $runtime = 'C:\AI-Native\hermes-training-v3'
-    $workspace = 'C:\AI-Native\work-request-manager-v3'
+    $runtime = 'D:\hongdonjoo\hermes\hermes-training-v3'
+    $workspace = 'D:\hongdonjoo\hermes\work-request-manager-v3'
     Set-Location -LiteralPath $runtime
 
     $configText = docker compose config --format json

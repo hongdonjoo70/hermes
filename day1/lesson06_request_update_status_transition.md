@@ -10,9 +10,9 @@
 
 | 구성 | 위치 |
 |---|---|
-| Hermes Compose | `C:\AI-Native\hermes-training-v2` |
-| 프로젝트 | `C:\AI-Native\work-request-manager-v2` |
-| Starter ZIP | `C:\AI-Native\work-request-manager-distribution\lesson06.zip` |
+| Hermes Compose | `D:\hongdonjoo\hermes\hermes-training-v2` |
+| 프로젝트 | `D:\hongdonjoo\hermes\work-request-manager-v2` |
+| Starter ZIP | `D:\hongdonjoo\hermes\work-request-manager-distribution\lesson06.zip` |
 | Hermes 작업 공간 | `/workspace` |
 | Hermes Dashboard | `http://127.0.0.1:9120/` |
 | 완성 앱(브라우저) | `http://127.0.0.1:5173/` |
@@ -33,8 +33,8 @@ PowerShell에서 다음 블록 전체를 실행한다. 확인만 수행하며 �
 ```powershell
 & {
     $ErrorActionPreference = 'Stop'
-    $composeDir = 'C:\AI-Native\hermes-training-v2'
-    $projectDir = 'C:\AI-Native\work-request-manager-v2'
+    $composeDir = 'D:\hongdonjoo\hermes\hermes-training-v2'
+    $projectDir = 'D:\hongdonjoo\hermes\work-request-manager-v2'
     $zipPath = Join-Path $HOME 'Downloads\lesson06.zip'
     foreach ($p in @($composeDir, $projectDir, $zipPath)) {
         if (-not (Test-Path -LiteralPath $p)) { throw "경로가 없습니다: $p" }
@@ -64,7 +64,7 @@ ZIP 안의 파일을 신규 설치한다. 기존 파일이 동일하면 그대�
 ```powershell
 & {
     $ErrorActionPreference = 'Stop'
-    $projectDir = 'C:\AI-Native\work-request-manager-v2'
+    $projectDir = 'D:\hongdonjoo\hermes\work-request-manager-v2'
     $zipPath = Join-Path $HOME 'Downloads\lesson06.zip'
     $target = Join-Path $projectDir 'tests\api-contract.test.js'
     Add-Type -AssemblyName System.IO.Compression
@@ -107,7 +107,7 @@ ZIP 안의 파일을 신규 설치한다. 기존 파일이 동일하면 그대�
 ```powershell
 & {
     $ErrorActionPreference = 'Stop'
-    Set-Location 'C:\AI-Native\hermes-training-v2'
+    Set-Location 'D:\hongdonjoo\hermes\hermes-training-v2'
     docker compose exec -T -w /workspace hermes `
         npm exec -- vitest run tests/api-contract.test.js -t 'AC-001|AC-002|AC-004'
     if ($LASTEXITCODE -ne 0) { throw '기존 API 계약 테스트 실패' }
@@ -258,7 +258,7 @@ Hermes Agent가 소스 수정을 마친 다음 **실행 중인 서버가 새 구
 ```powershell
 & {
     $ErrorActionPreference = 'Stop'
-    Set-Location 'C:\AI-Native\hermes-training-v2'
+    Set-Location 'D:\hongdonjoo\hermes\hermes-training-v2'
     docker compose exec -T -w /workspace hermes node --input-type=module -e '
       const base = "http://127.0.0.1";
       const id = "00000000-0000-4000-8000-000000000000";
@@ -309,7 +309,7 @@ Hermes Agent가 소스 수정을 마친 다음 **실행 중인 서버가 새 구
 ```powershell
 & {
     $ErrorActionPreference = 'Stop'
-    Set-Location 'C:\AI-Native\hermes-training-v2'
+    Set-Location 'D:\hongdonjoo\hermes\hermes-training-v2'
     $script = @'
 const { execFileSync, spawn } = require("node:child_process");
 const fs = require("node:fs");
@@ -358,7 +358,7 @@ Vite는 일반적으로 HMR로 소스 변경을 반영한다. **모듈 제공 �
 ```powershell
 & {
     $ErrorActionPreference = 'Stop'
-    Set-Location 'C:\AI-Native\hermes-training-v2'
+    Set-Location 'D:\hongdonjoo\hermes\hermes-training-v2'
     $stopScript = @'
 const { execFileSync } = require("node:child_process");
 const output = execFileSync("ps", ["-eo", "pid=,args="], { encoding: "utf8" });
@@ -419,7 +419,7 @@ const pids = output.split("\n").map(line => line.trim().match(/^(\d+)\s+node (?:
 ```powershell
 & {
     $ErrorActionPreference = 'Stop'
-    Set-Location 'C:\AI-Native\hermes-training-v2'
+    Set-Location 'D:\hongdonjoo\hermes\hermes-training-v2'
     docker compose exec -T -w /workspace hermes npm test
     if ($LASTEXITCODE -ne 0) { throw '고정 API 테스트 실패' }
     Write-Host '[PASS] 고정 API 테스트 전체'
@@ -433,7 +433,7 @@ const pids = output.split("\n").map(line => line.trim().match(/^(\d+)\s+node (?:
 ```powershell
 & {
     $ErrorActionPreference = 'Stop'
-    Set-Location 'C:\AI-Native\hermes-training-v2'
+    Set-Location 'D:\hongdonjoo\hermes\hermes-training-v2'
     docker compose exec -T -w /workspace hermes npm exec -- tsc --noEmit
     if ($LASTEXITCODE -ne 0) { throw 'TypeScript 검사 실패' }
     docker compose exec -T -w /workspace hermes npm run build
@@ -457,7 +457,7 @@ Hermes 컨테이너의 기본 포트 공개는 Dashboard `127.0.0.1:9120 → 911
 ```powershell
 & {
     $ErrorActionPreference = 'Stop'
-    Set-Location 'C:\AI-Native\hermes-training-v2'
+    Set-Location 'D:\hongdonjoo\hermes\hermes-training-v2'
     $path = Join-Path (Get-Location).Path 'compose.browser.yaml'
     $yaml = @'
 services:
@@ -508,7 +508,7 @@ services:
 ```powershell
 & {
     $ErrorActionPreference = 'Stop'
-    Set-Location 'C:\AI-Native\hermes-training-v2'
+    Set-Location 'D:\hongdonjoo\hermes\hermes-training-v2'
     docker compose -f compose.yaml -f compose.browser.yaml up -d --no-deps app-preview
     if ($LASTEXITCODE -ne 0) { throw 'app-preview 실행 실패' }
     docker compose -f compose.yaml -f compose.browser.yaml ps app-preview
@@ -537,7 +537,7 @@ services:
 ```powershell
 & {
     $ErrorActionPreference = 'Stop'
-    Set-Location 'C:\AI-Native\hermes-training-v2'
+    Set-Location 'D:\hongdonjoo\hermes\hermes-training-v2'
     $script = @'
 const { chromium } = require("playwright");
 const dns = require("node:dns").promises;
@@ -610,7 +610,7 @@ const assert = require("node:assert/strict");
 ```powershell
 & {
     $ErrorActionPreference = 'Stop'
-    Set-Location 'C:\AI-Native\hermes-training-v2'
+    Set-Location 'D:\hongdonjoo\hermes\hermes-training-v2'
     $script = @'
 const { chromium } = require("playwright");
 const dns = require("node:dns").promises;
@@ -746,7 +746,7 @@ const assert = require("node:assert/strict");
 ```powershell
 & {
     $ErrorActionPreference = 'Stop'
-    Set-Location 'C:\AI-Native\hermes-training-v2'
+    Set-Location 'D:\hongdonjoo\hermes\hermes-training-v2'
     $script = @'
 const fs = require("node:fs");
 const crypto = require("node:crypto");
@@ -809,7 +809,7 @@ async function list() {
 ```powershell
 & {
     $ErrorActionPreference = 'Stop'
-    Set-Location 'C:\AI-Native\hermes-training-v2'
+    Set-Location 'D:\hongdonjoo\hermes\hermes-training-v2'
     $script = @'
 import assert from "node:assert/strict";
 import crypto from "node:crypto";
@@ -907,7 +907,7 @@ Hermes가 직접 실행한 검사를 구분하세요. 두 문서를 재독한 �
 ```powershell
 & {
     $ErrorActionPreference = 'Stop'
-    $root = 'C:\AI-Native\work-request-manager-v2'
+    $root = 'D:\hongdonjoo\hermes\work-request-manager-v2'
     $rules = @{
         'progress.md' = @('제6교시','17/17','9/9','AC-009','AC-010','제7교시','priority-group')
         'handoff.md' = @('제6교시','PATCH','INVALID_TRANSITION','updatedAt','17/17','Playwright','app-preview','priority-group')

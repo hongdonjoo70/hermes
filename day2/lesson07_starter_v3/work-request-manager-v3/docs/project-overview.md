@@ -10,8 +10,8 @@ Hermes Agent를 활용하여 두 개의 탭을 가진 반응형 웹 애플리케
 
 ## 독립 환경
 - Compose 프로젝트: `hermes-training-v3`
-- 실행 환경: `C:\AI-Native\hermes-training-v3`
-- 에이전트 작업공간: `C:\AI-Native\work-request-manager-v3`
+- 실행 환경: `D:\hongdonjoo\hermes\hermes-training-v3`
+- 에이전트 작업공간: `D:\hongdonjoo\hermes\work-request-manager-v3`
 - Hermes Dashboard: `http://127.0.0.1:9130`
 - 향후 웹 미리보기: `http://127.0.0.1:5174` (제7교시에는 애플리케이션 없음)
 - Playwright 내부 API: `http://playwright:3000` (Docker 내부 DNS 전용)

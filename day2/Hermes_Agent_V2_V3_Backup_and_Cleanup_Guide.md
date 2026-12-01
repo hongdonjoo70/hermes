@@ -1,7 +1,7 @@
 # Hermes Agent Harness Engineering — v2·v3 백업 및 수업 환경 정리 가이드
 
 > **환경:** Windows 11 · PowerShell · Docker Desktop · Docker Compose  
-> **적용 대상:** `C:\AI-Native` 아래의 v2·v3 실습 환경  
+> **적용 대상:** `D:\hongdonjoo\hermes` 아래의 v2·v3 실습 환경  
 > **목적:** 수업 산출물을 ZIP으로 보관한 다음 실습실 PC에서 수업용 Docker 자원과 Windows 작업 파일을 제거합니다.
 
 ## 1. 작업 개요
@@ -9,21 +9,21 @@
 수업 종료 후 다음 순서로 진행합니다.
 
 1. **백업:** v2·v3 관련 네 폴더를 하나의 ZIP 파일로 압축합니다.
-2. **백업 보관:** 생성된 ZIP이 열리는지 확인하고, 필요한 경우 `C:\AI-Native` **외부** 저장장치 또는 안전한 보관 위치로 복사합니다.
+2. **백업 보관:** 생성된 ZIP이 열리는지 확인하고, 필요한 경우 `D:\hongdonjoo\hermes` **외부** 저장장치 또는 안전한 보관 위치로 복사합니다.
 3. **Docker 정리:** v2·v3 Docker Compose 프로젝트의 컨테이너·전용 볼륨·네트워크를 삭제합니다.
-4. **파일 정리:** `C:\AI-Native` 폴더를 통째로 삭제합니다.
+4. **파일 정리:** `D:\hongdonjoo\hermes` 폴더를 통째로 삭제합니다.
 5. **최종 확인:** v2·v3 관련 Docker 자원과 작업 폴더가 남아 있지 않은지 확인합니다.
 
-**중요:** 3~4단계는 되돌릴 수 없는 삭제 작업입니다. 백업을 보존하려면 ZIP을 반드시 `C:\AI-Native` 밖으로 옮긴 뒤 진행합니다. Docker의 다른 프로젝트나 공용 리소스를 삭제하지 않습니다.
+**중요:** 3~4단계는 되돌릴 수 없는 삭제 작업입니다. 백업을 보존하려면 ZIP을 반드시 `D:\hongdonjoo\hermes` 밖으로 옮긴 뒤 진행합니다. Docker의 다른 프로젝트나 공용 리소스를 삭제하지 않습니다.
 
 ## 2. 백업 대상 및 범위
 
 | 폴더 | 주요 내용 |
 |---|---|
-| `C:\AI-Native\hermes-training-v2` | v2 Docker Compose 설정 및 관련 파일 |
-| `C:\AI-Native\work-request-manager-v2` | v2 프로젝트 소스 및 실습 결과 |
-| `C:\AI-Native\hermes-training-v3` | v3 Docker Compose 설정 및 관련 파일 |
-| `C:\AI-Native\work-request-manager-v3` | v3 프로젝트 소스·명세·계획·테스트·Harness·증거 기록 |
+| `D:\hongdonjoo\hermes\hermes-training-v2` | v2 Docker Compose 설정 및 관련 파일 |
+| `D:\hongdonjoo\hermes\work-request-manager-v2` | v2 프로젝트 소스 및 실습 결과 |
+| `D:\hongdonjoo\hermes\hermes-training-v3` | v3 Docker Compose 설정 및 관련 파일 |
+| `D:\hongdonjoo\hermes\work-request-manager-v3` | v3 프로젝트 소스·명세·계획·테스트·Harness·증거 기록 |
 
 아래 명령은 다시 설치할 수 있는 `node_modules`, `dist`, `.vite`, `.git` 하위 내용을 제외합니다. **Docker 볼륨의 내부 데이터(예: Hermes Chat 기록, 모델 설정)는 이 ZIP 백업에 포함되지 않습니다.** 또한 `.env`가 존재하면 ZIP에 포함될 수 있으므로 교육생에게 그대로 배포하지 말고 안전하게 보관합니다.
 
@@ -35,7 +35,7 @@ PowerShell에서 다음 블록을 **전체 복사하여 한 번에 실행**합�
 & {
     $ErrorActionPreference = 'Stop'
 
-    $root = 'C:\AI-Native'
+    $root = 'D:\hongdonjoo\hermes'
     $backupDir = Join-Path $root 'backups'
     $folders = @(
         'hermes-training-v2',
@@ -99,10 +99,10 @@ PowerShell에서 다음 블록을 **전체 복사하여 한 번에 실행**합�
 백업 파일이 생성되는 기본 위치는 다음과 같습니다.
 
 ```text
-C:\AI-Native\backups\Hermes_Agent_Training_V2_V3_YYYYMMDD_HHMMSS.zip
+D:\hongdonjoo\hermes\backups\Hermes_Agent_Training_V2_V3_YYYYMMDD_HHMMSS.zip
 ```
 
-실습실 PC에서 `C:\AI-Native`를 삭제할 예정이므로, **이 ZIP을 외장 드라이브나 다른 안전한 위치로 복사한 뒤 파일 크기와 열림 여부를 확인**합니다. 기밀 정보가 들어 있을 수 있으므로 접근 권한이 제한된 장소에 보관합니다. 백업이 필요 없다면 이 단계는 생략할 수 있지만, 삭제 이후에는 해당 프로젝트를 복구할 수 없습니다.
+실습실 PC에서 `D:\hongdonjoo\hermes`를 삭제할 예정이므로, **이 ZIP을 외장 드라이브나 다른 안전한 위치로 복사한 뒤 파일 크기와 열림 여부를 확인**합니다. 기밀 정보가 들어 있을 수 있으므로 접근 권한이 제한된 장소에 보관합니다. 백업이 필요 없다면 이 단계는 생략할 수 있지만, 삭제 이후에는 해당 프로젝트를 복구할 수 없습니다.
 
 ## 3. 수업용 Docker 자원 삭제
 
@@ -115,7 +115,7 @@ C:\AI-Native\backups\Hermes_Agent_Training_V2_V3_YYYYMMDD_HHMMSS.zip
     $ErrorActionPreference = 'Stop'
 
     foreach ($name in @('hermes-training-v2', 'hermes-training-v3')) {
-        $path = "C:\AI-Native\$name"
+        $path = "D:\hongdonjoo\hermes\$name"
         if (-not (Test-Path -LiteralPath $path -PathType Container)) {
             throw "Compose 폴더 없음: $path"
         }
@@ -142,17 +142,17 @@ C:\AI-Native\backups\Hermes_Agent_Training_V2_V3_YYYYMMDD_HHMMSS.zip
 
 ## 4. Windows 수업 파일 전체 삭제
 
-### STEP D2 — `C:\AI-Native` 삭제
+### STEP D2 — `D:\hongdonjoo\hermes` 삭제
 
 **D1 성공 후에만** 실행합니다. PowerShell의 작업 위치가 삭제 대상 내부에 있을 수 있으므로 `C:\`로 이동합니다.
 
-> **경고:** `C:\AI-Native`에 포함된 모든 파일과 `backups` 폴더도 함께 삭제됩니다. ZIP 보관 여부를 반드시 먼저 확인합니다.
+> **경고:** `D:\hongdonjoo\hermes`에 포함된 모든 파일과 `backups` 폴더도 함께 삭제됩니다. ZIP 보관 여부를 반드시 먼저 확인합니다.
 
 ```powershell
 & {
     $ErrorActionPreference = 'Stop'
 
-    $target = 'C:\AI-Native'
+    $target = 'D:\hongdonjoo\hermes'
     Set-Location -LiteralPath 'C:\'
 
     Write-Host "`n=== AI-Native 수업 폴더 전체 삭제 ===" -ForegroundColor Cyan
@@ -165,11 +165,11 @@ C:\AI-Native\backups\Hermes_Agent_Training_V2_V3_YYYYMMDD_HHMMSS.zip
         throw 'AI-Native 폴더 삭제 실패'
     }
 
-    Write-Host '[PASS] C:\AI-Native 삭제 완료' -ForegroundColor Green
+    Write-Host '[PASS] D:\hongdonjoo\hermes 삭제 완료' -ForegroundColor Green
 }
 ```
 
-**정상 확인:** `[PASS] C:\AI-Native 삭제 완료`가 표시되고 PowerShell 프롬프트가 `PS C:\>`로 돌아옵니다.
+**정상 확인:** `[PASS] D:\hongdonjoo\hermes 삭제 완료`가 표시되고 PowerShell 프롬프트가 `PS C:\>`로 돌아옵니다.
 
 ## 5. 최종 잔여 자원 점검
 
@@ -197,13 +197,13 @@ C:\AI-Native\backups\Hermes_Agent_Training_V2_V3_YYYYMMDD_HHMMSS.zip
     $remaining += @($volumes    | Where-Object { $_ -match '^hermes-training-v[23][-_]' })
     $remaining += @($networks   | Where-Object { $_ -match '^hermes-training-v[23][-_]' })
 
-    if (Test-Path -LiteralPath 'C:\AI-Native') {
-        $remaining += 'C:\AI-Native'
+    if (Test-Path -LiteralPath 'D:\hongdonjoo\hermes') {
+        $remaining += 'D:\hongdonjoo\hermes'
     }
 
     if ($remaining.Count -eq 0) {
         Write-Host '[PASS] v2/v3 잔여 Docker 자원 없음' -ForegroundColor Green
-        Write-Host '[PASS] C:\AI-Native 폴더 없음' -ForegroundColor Green
+        Write-Host '[PASS] D:\hongdonjoo\hermes 폴더 없음' -ForegroundColor Green
     }
     else {
         Write-Host '[CHECK] 잔여 항목 발견:' -ForegroundColor Yellow
@@ -216,7 +216,7 @@ C:\AI-Native\backups\Hermes_Agent_Training_V2_V3_YYYYMMDD_HHMMSS.zip
 
 ```text
 [PASS] v2/v3 잔여 Docker 자원 없음
-[PASS] C:\AI-Native 폴더 없음
+[PASS] D:\hongdonjoo\hermes 폴더 없음
 ```
 
 ## 6. 실습실 보안 및 운영 주의사항
@@ -230,10 +230,10 @@ C:\AI-Native\backups\Hermes_Agent_Training_V2_V3_YYYYMMDD_HHMMSS.zip
 ## 7. 수업 종료 체크리스트
 
 - [ ] ZIP 파일 생성 및 내부 네 폴더 확인 (백업이 필요한 경우)
-- [ ] 백업 ZIP을 `C:\AI-Native` 외부로 이동 및 확인
+- [ ] 백업 ZIP을 `D:\hongdonjoo\hermes` 외부로 이동 및 확인
 - [ ] v2 Compose `down -v --remove-orphans` 성공
 - [ ] v3 Compose `down -v --remove-orphans` 성공
-- [ ] `C:\AI-Native` 전체 삭제 성공
+- [ ] `D:\hongdonjoo\hermes` 전체 삭제 성공
 - [ ] v2·v3 Docker 잔여 자원 없음 확인
 - [ ] API Key 및 사용자 로그인 정보 별도 정리
 

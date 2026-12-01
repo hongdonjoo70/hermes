@@ -15,8 +15,8 @@
 ## 준비물 및 경로
 
 - Hermes Agent Dashboard: <http://127.0.0.1:9120/>
-- Docker Compose: `C:\AI-Native\hermes-training-v2`
-- 교육생 프로젝트: `C:\AI-Native\work-request-manager-v2` (Hermes 컨테이너 내부 `/workspace`)
+- Docker Compose: `D:\hongdonjoo\hermes\hermes-training-v2`
+- 교육생 프로젝트: `D:\hongdonjoo\hermes\work-request-manager-v2` (Hermes 컨테이너 내부 `/workspace`)
 - 배포 파일: `lesson04.zip` (배포 폴더 또는 Downloads)
 - Hermes Agent 모델: `z-ai/glm-5.3-flash`, Reasoning `medium`
 
@@ -29,8 +29,8 @@ PowerShell 명령은 **각 코드 블록의 `& {`부터 마지막 `}`까지 통�
 ```powershell
 & {
     $ErrorActionPreference = 'Stop'
-    $targetPath = 'C:\AI-Native\work-request-manager-v2'
-    $distributionZip = 'C:\AI-Native\work-request-manager-distribution\lesson04.zip'
+    $targetPath = 'D:\hongdonjoo\hermes\work-request-manager-v2'
+    $distributionZip = 'D:\hongdonjoo\hermes\work-request-manager-distribution\lesson04.zip'
     $downloadZip = Join-Path $HOME 'Downloads\lesson04.zip'
 
     Write-Host '=== Lesson 04 Starter Precheck ==='
@@ -111,8 +111,8 @@ PowerShell 명령은 **각 코드 블록의 `& {`부터 마지막 `}`까지 통�
 ```powershell
 & {
     $ErrorActionPreference = 'Stop'
-    $targetPath = 'C:\AI-Native\work-request-manager-v2'
-    $distributionZip = 'C:\AI-Native\work-request-manager-distribution\lesson04.zip'
+    $targetPath = 'D:\hongdonjoo\hermes\work-request-manager-v2'
+    $distributionZip = 'D:\hongdonjoo\hermes\work-request-manager-distribution\lesson04.zip'
     $downloadZip = Join-Path $HOME 'Downloads\lesson04.zip'
     $expected = @(
         '.gitignore', 'index.html', 'package-lock.json', 'package.json',
@@ -363,7 +363,7 @@ PowerShell에서 다음 블록 전체를 실행한다. **필수 파일, ID, 주�
 ```powershell
 & {
     $ErrorActionPreference = 'Stop'
-    Set-Location 'C:\AI-Native\hermes-training-v2'
+    Set-Location 'D:\hongdonjoo\hermes\hermes-training-v2'
     Write-Host '=== Lesson 04 Planning Validation ==='
 
     $pythonCode = @'
@@ -482,10 +482,10 @@ handoff.md에 반영할 항목:
 ```powershell
 & {
     $ErrorActionPreference = 'Stop'
-    Set-Location 'C:\AI-Native\hermes-training-v2'
+    Set-Location 'D:\hongdonjoo\hermes\hermes-training-v2'
     Write-Host '=== Lesson 04 Final Handoff Check ==='
 
-    $root = 'C:\AI-Native\work-request-manager-v2'
+    $root = 'D:\hongdonjoo\hermes\work-request-manager-v2'
     $required = @(
         'AGENTS.md',
         'progress.md',

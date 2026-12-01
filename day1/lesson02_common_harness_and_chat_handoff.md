@@ -1,6 +1,6 @@
 # 제2교시. 공통 Agent Harness 적용과 Chat 세션 인계
 
-**과정명:** Open Weight Model과 Hermes Agent를 활용한 Agent Harness Engineering  
+**과정명:** Open Weight Model과 Hermes Agent를 활용한 Agent Harness Engineering
 **프로젝트:** AI Work Request Manager 2.0
 
 ## 학습 목표
@@ -15,10 +15,10 @@
 ## 준비물 및 경로
 
 - Windows 11, PowerShell, Docker Desktop, Hermes Agent
-- 제1교시에서 구성한 `C:\AI-Native\hermes-training-v2`
-- 교육생 작업 공간 `C:\AI-Native\work-request-manager-v2`
+- 제1교시에서 구성한 `D:\hongdonjoo\hermes\hermes-training-v2`
+- 교육생 작업 공간 `D:\hongdonjoo\hermes\work-request-manager-v2`
 - 제공받은 `lesson02.zip` (기본 다운로드 위치: `$HOME\Downloads`)
-- Hermes Dashboard: <http://127.0.0.1:9120/>
+- Hermes Dashboard: [http://127.0.0.1:9120/](http://127.0.0.1:9120/)
 
 > **주의:** 새로 시작하는 경우에는 비어 있는 작업 공간을 사용한다. 기존 작업이 있다면 파일을 삭제하거나 덮어쓰지 않는다. 2-2의 명령으로 최초 설치와 실습 재개를 구분한다.
 
@@ -29,7 +29,7 @@ PowerShell에서 **아래 코드 블록 전체를 한 번에 복사하여 실행
 ```powershell
 & {
     $ErrorActionPreference = 'Stop'
-    Set-Location 'C:\AI-Native\hermes-training-v2'
+    Set-Location 'D:\hongdonjoo\hermes\hermes-training-v2'
 
     Write-Host '=== Docker Compose ==='
     docker compose ps
@@ -79,7 +79,7 @@ PowerShell에서 **아래 코드 블록 전체를 한 번에 복사하여 실행
 & {
     $ErrorActionPreference = 'Stop'
     $zipPath = Join-Path $HOME 'Downloads\lesson02.zip'
-    $targetPath = 'C:\AI-Native\work-request-manager-v2'
+    $targetPath = 'D:\hongdonjoo\hermes\work-request-manager-v2'
     $expected = @(
         'AGENTS.md',
         'docs/project-overview.md',
@@ -178,7 +178,7 @@ PowerShell에서 **아래 코드 블록 전체를 한 번에 복사하여 실행
 
 ## 2-3. 새 Hermes Agent Chat에서 공통 Harness 읽기
 
-Hermes Dashboard(<http://127.0.0.1:9120/>)에 접속하여 **New Chat**을 만든다. 모델은 강사가 지정한 OpenRouter 모델을 선택한다.
+Hermes Dashboard([http://127.0.0.1:9120/](http://127.0.0.1:9120/))에 접속하여 **New Chat**을 만든다. 모델은 강사가 지정한 OpenRouter 모델을 선택한다.
 
 아래 내용을 Chat에 입력한다.
 
@@ -299,9 +299,9 @@ PowerShell에서 **아래 코드 블록 전체를 한 번에 복사하여 실행
 ```powershell
 & {
     $ErrorActionPreference = 'Stop'
-    Set-Location 'C:\AI-Native\hermes-training-v2'
+    Set-Location 'D:\hongdonjoo\hermes\hermes-training-v2'
 
-    $script = 'C:\AI-Native\work-request-manager-v2\scripts\verify-handoff.py'
+    $script = 'D:\hongdonjoo\hermes\work-request-manager-v2\scripts\verify-handoff.py'
     if (-not (Test-Path -LiteralPath $script -PathType Leaf)) {
         throw "검증 스크립트를 찾을 수 없습니다: $script"
     }
@@ -361,16 +361,16 @@ Docker 명령과 /reference 접근은 금지한다.
 
 ## 문제 해결
 
-| 증상 | 점검 방법 |
-|---|---|
-| `lesson02.zip`을 찾지 못함 | 실제 다운로드 위치를 확인하고 `$zipPath`를 수정한다. |
-| `Starter Mode: RESUME` 출력 | 이미 Starter를 설치한 상태이다. 압축을 다시 풀지 않는다. 작성해 둔 인계 문서를 유지하고 필요한 검증 단계로 진행한다. |
-| Starter 파일 일부 존재 또는 해시 불일치 | 기존 파일을 삭제·덮어쓰기하지 말고 강사에게 확인한다. 오류 후 `Expand-Archive`를 따로 실행하지 않는다. |
-| Hermes Dashboard 접속 불가 | `C:\AI-Native\hermes-training-v2`에서 `docker compose ps`로 상태를 확인한다. |
-| `/workspace`에서 파일을 찾지 못함 | Windows 작업 공간과 Docker bind mount 연결을 확인한다. |
-| Agent가 문서를 수정하려 함 | 해당 요청을 중단하고 `AGENTS.md`의 변경 통제 규칙을 다시 읽도록 한다. |
-| 인계 문서 검증이 실패 | 오류 내용을 확인하고 `progress.md` 또는 `handoff.md`의 내용과 제목을 점검한다. 검증 스크립트는 수정하지 않는다. |
-| 새 Chat에서 인계 복원 실패 | 네 파일을 실제 읽었는지, 인계 문서의 다음 작업 기록이 있는지 확인한다. |
+| 증상                                    | 점검 방법                                                                                                            |
+| --------------------------------------- | -------------------------------------------------------------------------------------------------------------------- |
+| `lesson02.zip`을 찾지 못함            | 실제 다운로드 위치를 확인하고 `$zipPath`를 수정한다.                                                               |
+| `Starter Mode: RESUME` 출력           | 이미 Starter를 설치한 상태이다. 압축을 다시 풀지 않는다. 작성해 둔 인계 문서를 유지하고 필요한 검증 단계로 진행한다. |
+| Starter 파일 일부 존재 또는 해시 불일치 | 기존 파일을 삭제·덮어쓰기하지 말고 강사에게 확인한다. 오류 후 `Expand-Archive`를 따로 실행하지 않는다.            |
+| Hermes Dashboard 접속 불가              | `D:\hongdonjoo\hermes\hermes-training-v2`에서 `docker compose ps`로 상태를 확인한다.                             |
+| `/workspace`에서 파일을 찾지 못함     | Windows 작업 공간과 Docker bind mount 연결을 확인한다.                                                               |
+| Agent가 문서를 수정하려 함              | 해당 요청을 중단하고 `AGENTS.md`의 변경 통제 규칙을 다시 읽도록 한다.                                              |
+| 인계 문서 검증이 실패                   | 오류 내용을 확인하고 `progress.md` 또는 `handoff.md`의 내용과 제목을 점검한다. 검증 스크립트는 수정하지 않는다.  |
+| 새 Chat에서 인계 복원 실패              | 네 파일을 실제 읽었는지, 인계 문서의 다음 작업 기록이 있는지 확인한다.                                               |
 
 ## 완료 확인
 
