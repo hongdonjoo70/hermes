@@ -1,0 +1,304 @@
+New-Item -ItemType Directory -Force -Path 'D:\hongdonjoo\hermes' | Out-Null
+New-Item -ItemType Directory -Force -Path 'D:\hongdonjoo\hermes\hermes-training-v2' | Out-Null
+New-Item -ItemType Directory -Force -Path 'D:\hongdonjoo\hermes\work-request-manager-v2' | Out-Null
+Set-Location 'D:\hongdonjoo\hermes\hermes-training-v2'
+Get-Item 'D:\hongdonjoo\hermes\hermes-training-v2','D:\hongdonjoo\hermes\work-request-manager-v2' |
+  Select-Object FullName,Exists
+
+2 Docker 확인 
+
+docker version --format 'Client: {{.Client.Version}} / Server: {{.Server.Version}}'
+docker compose version
+docker info --format 'OSType: {{.OSType}} / Architecture: {{.Architecture}}'
+
+3. Hermes 인증설정
+
+Set-Location 'D:\hongdonjoo\hermes\hermes-training-v2'
+$securePassword = Read-Host 'Dashboard password' -AsSecureString
+$password = [System.Net.NetworkCredential]::new('', $securePassword).Password
+if ($password -match '[\r\n]' -or [string]::IsNullOrWhiteSpace($password)) { throw '비밀번호는 비어 있거나 줄바꿈을 포함할 수 없습니다.' }
+$bytes = [byte[]]::new(32)
+[System.Security.Cryptography.RandomNumberGenerator]::Fill($bytes)
+$secret = [Convert]::ToHexString($bytes)
+# Compose .env에서 안전하게 처리할 수 있도록 달러 기호를 이스케이프한다.
+$passwordForEnv = $password.Replace('$','$$')
+[System.IO.File]::WriteAllLines(
+  (Join-Path (Get-Location) '.env'),
+  @("DASHBOARD_PASSWORD=$passwordForEnv", "DASHBOARD_SECRET=$secret"),
+  [System.Text.UTF8Encoding]::new($false)
+)
+Remove-Variable securePassword,password,passwordForEnv,bytes,secret
+Write-Host '.env created'
+4. Playwright Runner 파일 준비
+
+New-Item -ItemType Directory -Force -Path '.\playwright-service' | Out-Null
+New-Item -ItemType Directory -Force -Path 'D:\hongdonjoo\hermes\work-request-manager-v2\e2e' | Out-Null
+New-Item -ItemType Directory -Force -Path 'D:\hongdonjoo\hermes\work-request-manager-v2\test-results' | Out-Null
+
+4-1. package json
+
+@'
+{
+  "name": "hermes-playwright-runner",
+  "version": "1.0.0",
+  "private": true,
+  "dependencies": {
+    "playwright": "1.58.2"
+  }
+}
+'@ | Set-Content -Encoding UTF8 '.\playwright-service\package.json'
+
+4-2. 브라우저 Smoke Test
+
+@'
+const { chromium } = require('playwright');
+const started = Date.now();
+const mark = (name) => console.error(`[DIAG] ${Date.now() - started}ms ${name}`);
+(async () => {
+  let browser;
+  try {
+    mark('TEST_STARTED');
+    mark('CHROMIUM_LAUNCH_START');
+    browser = await chromium.launch({ headless: true });
+    mark('CHROMIUM_LAUNCH_COMPLETE');
+    const page = await browser.newPage();
+    mark('PAGE_CREATE_COMPLETE');
+    await page.goto('about:blank');
+    mark('NAVIGATION_COMPLETE');
+    if (page.url() !== 'about:blank') throw new Error('Unexpected URL');
+    const version = browser.version();
+    const url = page.url();
+    mark('BROWSER_CLOSE_START');
+    await browser.close();
+    browser = null;
+    mark('BROWSER_CLOSE_COMPLETE');
+    console.log(JSON.stringify({status:'PASS',test:'browser-smoke',browser:version,url}));
+    mark('TEST_COMPLETE');
+  } catch (err) {
+    console.error(err.stack || String(err));
+    process.exitCode = 1;
+    if (browser) await browser.close().catch(() => {});
+  }
+})();
+'@ | Set-Content -Encoding UTF8 '.\playwright-service\browser-smoke.js'
+
+
+4.3 HTTP Test Server
+
+@'
+const http = require('node:http');
+const fs = require('node:fs');
+const path = require('node:path');
+const { spawn } = require('node:child_process');
+const ROOT = '/opt/playwright-runtime';
+const RESULTS = '/workspace/test-results';
+const TESTS = Object.freeze({'browser-smoke': path.join(ROOT, 'browser-smoke.js')});
+let running = false;
+let lastResult = null;
+fs.mkdirSync(RESULTS, {recursive:true});
+const reply = (res, code, data) => {
+  res.writeHead(code, {'content-type':'application/json; charset=utf-8','cache-control':'no-store'});
+  res.end(JSON.stringify(data));
+};
+function execute(name) {
+  return new Promise(resolve => {
+    const child = spawn(process.execPath, [TESTS[name]], {cwd:ROOT, shell:false, stdio:['ignore','pipe','pipe']});
+    let stdout = '', stderr = '', timedOut = false, settled = false;
+    const cap = (s, chunk) => (s + chunk.toString()).slice(-65536);
+    child.stdout.on('data', b => { stdout = cap(stdout,b); });
+    child.stderr.on('data', b => { stderr = cap(stderr,b); });
+    const timer = setTimeout(() => { timedOut = true; child.kill('SIGKILL'); }, 30000);
+    const finish = (code, signal, error) => {
+      if (settled) return;
+      settled = true;
+      clearTimeout(timer);
+      let reportedPass = false;
+      try { reportedPass = JSON.parse(stdout.trim()).status === 'PASS'; } catch {}
+      const result = {
+        test:name,
+        status:code === 0 && !timedOut && reportedPass && !error ? 'PASS' : 'FAIL',
+        exitCode:code, signal, timedOut,
+        stdout:stdout.trim(), stderr:stderr.trim(),
+        ...(error ? {error:String(error)} : {}),
+        timestamp:new Date().toISOString()
+      };
+      try {
+        fs.writeFileSync(path.join(RESULTS,'latest.json'),JSON.stringify(result,null,2));
+      } catch(e) { result.status = 'FAIL'; result.storageError = e.message; }
+      lastResult = result;
+      resolve(result);
+    };
+    child.once('error', err => finish(null,null,err));
+    child.once('close', (code,signal) => finish(code,signal));
+  });
+}
+http.createServer(async (req,res) => {
+  if (req.method === 'GET' && req.url === '/health')
+    return reply(res,200,{status:'ok',service:'playwright-runner',running});
+  if (req.method === 'GET' && req.url === '/results')
+    return reply(res,200,lastResult || {status:'NO_RESULTS'});
+  if (req.method !== 'POST' || req.url !== '/run')
+    return reply(res,404,{error:'Not Found'});
+  if (running) return reply(res,409,{error:'Test already running'});
+  running = true;
+  try {
+    let body = '';
+    for await (const chunk of req) {
+      body += chunk.toString();
+      if (Buffer.byteLength(body) > 4096) return reply(res,413,{error:'Request too large'});
+    }
+    let input;
+    try { input = JSON.parse(body); } catch { return reply(res,400,{error:'Invalid JSON'}); }
+    if (!input || typeof input !== 'object' || !Object.hasOwn(TESTS,input.test))
+      return reply(res,400,{error:'Unknown test'});
+    const result = await execute(input.test);
+    return reply(res,result.status === 'PASS' ? 200 : 500,result);
+  } catch(err) {
+    return reply(res,500,{status:'FAIL',error:String(err)});
+  } finally { running = false; }
+}).listen(3000,'0.0.0.0',() => console.log('Playwright Runner listening on port 3000'));
+'@ | Set-Content -Encoding UTF8 '.\playwright-service\server.js'
+
+
+4-4. Runtime 자동 초기화 스크립트
+@'
+#!/bin/sh
+set -eu
+ROOT=/opt/playwright-runtime
+mkdir -p "$ROOT"
+cp /runner/package.json "$ROOT/package.json"
+cp /runner/server.js "$ROOT/server.js"
+cp /runner/browser-smoke.js "$ROOT/browser-smoke.js"
+cd "$ROOT"
+# 고정 버전의 lockfile이 없다면 Linux 볼륨에서 처음 생성한다.
+if [ ! -f package-lock.json ]; then
+  npm install --package-lock-only --ignore-scripts --no-audit --no-fund
+fi
+npm ci --ignore-scripts --no-audit --no-fund
+node --check server.js
+node --check browser-smoke.js
+exec node server.js
+'@ | Set-Content -Encoding UTF8 '.\playwright-service\start.sh'
+# Windows에서 생성한 셸 스크립트의 줄바꿈을 Linux LF로 통일
+$scriptPath = (Resolve-Path '.\playwright-service\start.sh').Path
+$scriptText = [System.IO.File]::ReadAllText($scriptPath).Replace("`r`n","`n")
+[System.IO.File]::WriteAllText($scriptPath,$scriptText,[System.Text.UTF8Encoding]::new($false))
+
+5. Docker Compose 파일 생성
+
+@'
+name: hermes-training-v2
+
+services:
+  hermes:
+    image: nousresearch/hermes-agent:latest
+    restart: "no"
+    command: gateway run
+    ports:
+      - "127.0.0.1:9120:9119"
+    volumes:
+      - hermes-data:/opt/data
+      - type: bind
+        source: D:/hongdonjoo/hermes/work-request-manager-v2
+        target: /workspace
+    environment:
+      HERMES_DASHBOARD: "1"
+      HERMES_WRITE_SAFE_ROOT: "/opt/data:/workspace"
+      HERMES_DASHBOARD_BASIC_AUTH_USERNAME: "student"
+      HERMES_DASHBOARD_BASIC_AUTH_PASSWORD: "${DASHBOARD_PASSWORD:?Password required}"
+      HERMES_DASHBOARD_BASIC_AUTH_SECRET: "${DASHBOARD_SECRET:?Secret required}"
+    mem_limit: 4g
+    cpus: 2.0
+
+  playwright:
+    image: mcr.microsoft.com/playwright:v1.58.2-noble
+    restart: "no"
+    init: true
+    working_dir: /opt/playwright-runtime
+    command: ["sh", "/runner/start.sh"]
+    volumes:
+      - playwright-runtime:/opt/playwright-runtime
+      - type: bind
+        source: D:/hongdonjoo/hermes/hermes-training-v2/playwright-service
+        target: /runner
+        read_only: true
+      - type: bind
+        source: D:/hongdonjoo/hermes/work-request-manager-v2
+        target: /workspace
+    expose:
+      - "3000"
+    mem_limit: 2g
+    cpus: 1.0
+
+volumes:
+  hermes-data:
+  playwright-runtime:
+'@ | Set-Content -Encoding UTF8 '.\compose.yaml'
+
+docker compose config --quiet
+if ($LASTEXITCODE -ne 0) { throw 'Compose 구성 오류' }
+docker compose config --services
+
+
+6. 이미지 다운로드 및 서비스 실행
+
+docker compose pull
+docker compose up -d
+docker compose ps
+docker compose logs --tail 30 playwright
+docker compose logs --tail 30 hermes
+
+
+## 7. Dashboard 및 OpenRouter 연결
+
+1. 브라우저에서 `http://127.0.0.1:9120` 접속.
+2. 사용자 이름 `student`, 비밀번호는 3단계에서 설정한 값으로 로그인.
+3. PowerShell에서 다음 명령 실행:
+
+Model 설정
+docker compose exec hermes hermes model
+
+8. 작업 공간 쓰기·읽기·삭제 확인
+
+다음 작업을 docker에서 동작하는 process에서 /workspace 디렉터리에서 실제 Terminal 도구로 순서대로 수행해줘.
+1. /workspace/.hermes-write-test.txt 생성
+2. 내용: Hermes Agent workspace write test OK
+3. 파일을 다시 읽어 정확히 일치하는지 확인
+4. 테스트 파일 삭제
+5. 실행 결과와 오류를 보고
+제약: /workspace 외부 파일 변경 금지, 실패 시 자동 재시도 금지.
+
+외부에서 확인
+Test-Path 'D:\hongdonjoo\hermes\work-request-manager-v2\.hermes-write-test.txt'
+
+**정상 확인:** Agent가 실제 도구 실행을 보고하고 PowerShell 결과가 `False`.
+
+9. Playwright HTTP 통신 및 브라우저 실행 검증
+
+# Hermes 컨테이너에서 Runner 상태 확인
+docker compose exec -T hermes curl --silent --show-error --max-time 10 http://localhost:3000/health
+
+# 허용된 브라우저 테스트 실행 (한 번)
+$body = @{ test = "browser-smoke" } | ConvertTo-Json -Compress
+Invoke-RestMethod -Method Post `
+    -Uri http://localhost:3000/run `
+    -ContentType "application/json" `
+    -Body $body
+
+# Windows에서 결과 파일 확인
+Get-Content -Raw -Encoding UTF8 'D:\hongdonjoo\hermes\work-request-manager-v2\test-results\latest.json'
+
+10. Hermes Agent Chat에서 E2E 검증
+
+docker내에 Playwright Runner를 이용해 Browser Smoke Test를 정확히 1회 실행해줘.
+1. GET http://playwright:3000/health 상태 확인
+2. 정상이라면 POST http://playwright:3000/run, JSON {"test":"browser-smoke"} 실행
+3. status, exitCode, timedOut, stdout, stderr 확인
+4. /workspace/test-results/latest.json 직접 읽기
+5. GET http://playwright:3000/results 조회 후 파일과 timestamp 비교
+6. 근거를 포함해 PASS 또는 FAIL 보고
+제약: 실제 Terminal 도구 사용, Docker 명령 금지, 직접 파일 수정 금지,
+자동 재실행·자동 수정 금지, 실행하지 않은 작업을 PASS로 보고하지 말 것.
+
+
+

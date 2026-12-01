@@ -1,0 +1,15 @@
+https://integrate.api.nvidia.com/v1
+Key : 일단 남겨둠
+
+models: 
+  - name: K-EXAONE API
+    provider: openai
+    model: k-exaone_v2.5
+    apiBase: https://api.exaone.ai/v1
+    apiKey: sk-bSyd4B-jH7EjyjU48dTzrkYfwOmt4ErqMcba9uPFRJo
+
+  - name: GPTOSS HASA
+    provider: openai
+    model: gpt-oss-120b
+    apiBase: https://open.hasa.re.kr/v1
+    apiKey: sk-dev-QTv7GBnTU06X-WQV2hcbkQQCAZe5q4ac    

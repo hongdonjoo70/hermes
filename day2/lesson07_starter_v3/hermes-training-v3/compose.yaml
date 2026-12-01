@@ -1,0 +1,49 @@
+name: hermes-training-v3
+
+services:
+  hermes:
+    image: nousresearch/hermes-agent:latest
+    restart: "no"
+    command: gateway run
+    ports:
+      - "127.0.0.1:9130:9119"
+      - "127.0.0.1:5174:5174"
+    volumes:
+      - hermes-data:/opt/data
+      - type: bind
+        source: C:/AI-Native/work-request-manager-v3
+        target: /workspace
+    environment:
+      HERMES_DASHBOARD: "1"
+      HERMES_WRITE_SAFE_ROOT: "/opt/data:/workspace"
+      HERMES_DASHBOARD_BASIC_AUTH_USERNAME: "student"
+      HERMES_DASHBOARD_BASIC_AUTH_PASSWORD: "${DASHBOARD_PASSWORD:?Password required}"
+      HERMES_DASHBOARD_BASIC_AUTH_SECRET: "${DASHBOARD_SECRET:?Secret required}"
+    mem_limit: 4g
+    cpus: 2.0
+
+  playwright:
+    image: mcr.microsoft.com/playwright:v1.58.2-noble
+    restart: "no"
+    init: true
+    working_dir: /opt/playwright-runtime
+    environment:
+      NODE_PATH: /opt/playwright-runtime/node_modules
+    command: ["sh", "/runner/start.sh"]
+    volumes:
+      - playwright-runtime:/opt/playwright-runtime
+      - type: bind
+        source: C:/AI-Native/hermes-training-v3/playwright-service
+        target: /runner
+        read_only: true
+      - type: bind
+        source: C:/AI-Native/work-request-manager-v3
+        target: /workspace
+    expose:
+      - "3000"
+    mem_limit: 2g
+    cpus: 1.0
+
+volumes:
+  hermes-data:
+  playwright-runtime:
