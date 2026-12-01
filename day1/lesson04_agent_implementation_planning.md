@@ -1,6 +1,6 @@
 # 제4교시. Agent 구현 계획 수립과 작업 분해
 
-**과정명:** Open Weight Model과 Hermes Agent를 활용한 Agent Harness Engineering  
+**과정명:** Open Weight Model과 Hermes Agent를 활용한 Agent Harness Engineering
 **실습 프로젝트:** AI Work Request Manager 2.0
 
 ## 학습 목표
@@ -14,7 +14,7 @@
 
 ## 준비물 및 경로
 
-- Hermes Agent Dashboard: <http://127.0.0.1:9120/>
+- Hermes Agent Dashboard: [http://127.0.0.1:9120/](http://127.0.0.1:9120/)
 - Docker Compose: `D:\hongdonjoo\hermes\hermes-training-v2`
 - 교육생 프로젝트: `D:\hongdonjoo\hermes\work-request-manager-v2` (Hermes 컨테이너 내부 `/workspace`)
 - 배포 파일: `lesson04.zip` (배포 폴더 또는 Downloads)
@@ -517,15 +517,15 @@ handoff.md에 반영할 항목:
 
 ## 문제 해결
 
-| 증상 | 확인 및 조치 |
-|---|---|
-| `lesson04.zip`을 찾지 못함 | 배포 디렉터리 또는 `Downloads`에 파일이 있는지 확인한다. |
-| `Starter 파일이 일부만 존재합니다` | 기존 파일을 삭제하거나 `-Force`로 덮어쓰지 않는다. 파일 상태를 확인한다. |
-| 배포본과 기존 파일의 SHA-256 불일치 | 해당 설정 파일의 변경 원인을 확인한다. 고정 자산은 임의 수정하지 않는다. |
-| Hermes가 이전 상태를 복원하지 못함 | `/workspace` 연결 및 `progress.md`, `handoff.md`의 존재를 확인한다. |
-| 계획 검사에서 REQ/AC 누락 | Hermes Agent에 누락 ID와 파일 경로를 제시하고 `plans/` 문서만 보완하도록 요청한다. |
-| `verify-handoff.py` 실행 오류 | Docker Compose 위치, Hermes 컨테이너의 `python3`, 검증 스크립트 경로를 확인한다. Windows Python 설치는 필요하지 않다. |
-| Skill 자동 변경 메시지 표시 | 필수 확인 항목이 아니다. 고정 Baseline 변경 여부와 혼동하지 않는다. |
+| 증상                                 | 확인 및 조치                                                                                                            |
+| ------------------------------------ | ----------------------------------------------------------------------------------------------------------------------- |
+| `lesson04.zip`을 찾지 못함         | 배포 디렉터리 또는 `Downloads`에 파일이 있는지 확인한다.                                                              |
+| `Starter 파일이 일부만 존재합니다` | 기존 파일을 삭제하거나 `-Force`로 덮어쓰지 않는다. 파일 상태를 확인한다.                                              |
+| 배포본과 기존 파일의 SHA-256 불일치  | 해당 설정 파일의 변경 원인을 확인한다. 고정 자산은 임의 수정하지 않는다.                                                |
+| Hermes가 이전 상태를 복원하지 못함   | `/workspace` 연결 및 `progress.md`, `handoff.md`의 존재를 확인한다.                                               |
+| 계획 검사에서 REQ/AC 누락            | Hermes Agent에 누락 ID와 파일 경로를 제시하고 `plans/` 문서만 보완하도록 요청한다.                                    |
+| `verify-handoff.py` 실행 오류      | Docker Compose 위치, Hermes 컨테이너의 `python3`, 검증 스크립트 경로를 확인한다. Windows Python 설치는 필요하지 않다. |
+| Skill 자동 변경 메시지 표시          | 필수 확인 항목이 아니다. 고정 Baseline 변경 여부와 혼동하지 않는다.                                                     |
 
 ## 완료 확인
 

@@ -1,28 +1,27 @@
 # 제6교시. 요청 수정과 상태 전이 구현
 
-**과정:** Open Weight Model과 Hermes Agent를 활용한 Agent Harness Engineering  
-**프로젝트:** AI Work Request Manager 2.0  
+**과정:** Open Weight Model과 Hermes Agent를 활용한 Agent Harness Engineering
+**프로젝트:** AI Work Request Manager 2.0
 **실습 환경:** Windows 11 · PowerShell · Docker Compose · Hermes Agent · OpenRouter GLM-5.3-Flash
 
 ## 학습 목표
 
 제5교시의 요청 등록·목록·필터·상세 조회 기능을 유지하면서 담당자·우선순위 수정과 상태 변경·재개 기능을 완성한다. 상세 화면의 라디오 버튼이 가로로 표시되고, Windows 브라우저에서 실제 동작을 확인한다.
 
-| 구성 | 위치 |
-|---|---|
-| Hermes Compose | `D:\hongdonjoo\hermes\hermes-training-v2` |
-| 프로젝트 | `D:\hongdonjoo\hermes\work-request-manager-v2` |
-| Starter ZIP | `D:\hongdonjoo\hermes\work-request-manager-distribution\lesson06.zip` |
-| Hermes 작업 공간 | `/workspace` |
-| Hermes Dashboard | `http://127.0.0.1:9120/` |
-| 완성 앱(브라우저) | `http://127.0.0.1:5173/` |
+| 구성              | 위치                                                                    |
+| ----------------- | ----------------------------------------------------------------------- |
+| Hermes Compose    | `D:\hongdonjoo\hermes\hermes-training-v2`                             |
+| 프로젝트          | `D:\hongdonjoo\hermes\work-request-manager-v2`                        |
+| Starter ZIP       | `D:\hongdonjoo\hermes\work-request-manager-distribution\lesson06.zip` |
+| Hermes 작업 공간  | `/workspace`                                                          |
+| Hermes Dashboard  | `http://127.0.0.1:9120/`                                              |
+| 완성 앱(브라우저) | `http://127.0.0.1:5173/`                                              |
 
 > **변경 통제** — `AGENTS.md`, `docs/`, `specs/`, `contracts/`, `schemas/`, `design/`, `tests/`, `e2e/`, `scripts/`는 수정하지 않는다. 이 교시의 구현은 `server/`, `client/`에서만, 인계 기록은 `progress.md`·`handoff.md`에서만 수행한다. `compose.browser.yaml`은 사용자 관리 Docker 운영 파일로 따로 설치한다. 이미 존재하는 파일은 덮어쓰지 않는다.
 
 > **진행 방식** — 각 단계의 출력과 상태를 확인한 후 다음으로 진행한다. 실행하지 않은 검사는 PASS로 적지 않는다. 실패 시 고정 테스트는 변경하지 않으며, 최초 검증 이후 Hermes Agent 자동 수정·재검증은 최대 세 차례다.
 
 ---
-
 
 ## 6-1. Starter 설치 및 기존 기능 확인
 
@@ -409,7 +408,6 @@ const pids = output.split("\n").map(line => line.trim().match(/^(\d+)\s+node (?:
 
 **안내:** 서버를 재시작해도 Docker Compose 서비스 전체를 재생성하지 않는다. 기존 Hermes Dashboard, Playwright 및 저장 데이터를 그대로 유지한다. Vite 실행 명령이나 프로세스 패턴이 다른 환경에서는 임의로 종료하지 말고 실행 프로세스를 확인한다.
 
-
 ---
 
 ## 6-4. 고정 API 및 정적 검사
@@ -525,7 +523,6 @@ services:
 
 **주의:** `docker compose config`는 Dashboard 인증 비밀값을 출력할 수 있으므로 결과를 공유할 때에는 `config --quiet`를 사용한다. 서비스 확인은 비밀정보가 출력되지 않는 `docker compose ps`로 수행한다.
 
-
 ---
 
 ## 6-6. 브라우저 인터페이스 및 기능 검증
@@ -601,7 +598,6 @@ const assert = require("node:assert/strict");
 ```
 
 **정상 확인:** 8/8 PASS. 폭이 작은 브라우저에서도 라디오 버튼과 한글 문구가 서로 분리되지 않는지 육안으로 확인한다.
-
 
 ### 6-6-2. Chromium 기능 통합 검사 — 수정부터 재개까지
 
@@ -932,23 +928,21 @@ Hermes가 직접 실행한 검사를 구분하세요. 두 문서를 재독한 �
 
 **정상 확인:** 진행·인계 문서 모두 수정 사항과 실제 검증 내용을 포함하고, 제1~5교시 기록이 유지된다.
 
-
 ---
 
 ## 완료 기준
 
-| 영역 | 확인 기준 |
-|---|---|
-| 고정 API | `tests/api.test.js` 11개 + `tests/api-contract.test.js` 6개 = 17 PASS |
-| PATCH | 수정 허용 필드만 반영, 동일 값 `updatedAt` 유지, 불허 전이 409 |
-| 서버 최신 반영 | Backend의 두 PATCH 라우트 확인, Vite 최신 JSX·CSS 제공 |
-| UI | 우선순위 `낮음·보통·높음` 한 줄 배치, 키보드 방향키 동작 |
-| 빌드 | TypeScript 검사와 Vite 프로덕션 빌드 성공 |
-| Windows 브라우저 | `127.0.0.1:5173`의 목록·상세·수정·상태 변경 표시 |
-| Chromium | UI 회귀 8항목, 기능 E2E 9항목 |
-| AC-009 | 서버 재시작 후 데이터 보존 |
-| AC-010 | 손상 JSON에서 500/INTERNAL_ERROR, 원본·운영 파일 보존 |
-| Handoff | 기존 기록 유지, 제6교시 완료 내용·검증 내역·환경 주의 사항 기록 |
+| 영역             | 확인 기준                                                                 |
+| ---------------- | ------------------------------------------------------------------------- |
+| 고정 API         | `tests/api.test.js` 11개 + `tests/api-contract.test.js` 6개 = 17 PASS |
+| PATCH            | 수정 허용 필드만 반영, 동일 값 `updatedAt` 유지, 불허 전이 409          |
+| 서버 최신 반영   | Backend의 두 PATCH 라우트 확인, Vite 최신 JSX·CSS 제공                   |
+| UI               | 우선순위 `낮음·보통·높음` 한 줄 배치, 키보드 방향키 동작              |
+| 빌드             | TypeScript 검사와 Vite 프로덕션 빌드 성공                                 |
+| Windows 브라우저 | `127.0.0.1:5173`의 목록·상세·수정·상태 변경 표시                     |
+| Chromium         | UI 회귀 8항목, 기능 E2E 9항목                                             |
+| AC-009           | 서버 재시작 후 데이터 보존                                                |
+| AC-010           | 손상 JSON에서 500/INTERNAL_ERROR, 원본·운영 파일 보존                    |
+| Handoff          | 기존 기록 유지, 제6교시 완료 내용·검증 내역·환경 주의 사항 기록         |
 
 **문제 해결:** Vite나 Backend의 구버전 모듈이 실행 중이면 6-3에서 **해당 프로세스만** 갱신한다. Playwright에서 `hermes:5173`이 403이면 6-6의 동적 Docker IPv4 접속 방식을 따른다. Windows에서 5173 연결이 거부되면 6-5의 `app-preview` 상태를 확인한다. `compose.yaml`, `vite.config.js`, 고정 테스트를 임의 수정하지 않는다.
-

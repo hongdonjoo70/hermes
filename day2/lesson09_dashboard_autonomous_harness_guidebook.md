@@ -1,23 +1,20 @@
 # 제9교시 — Dashboard 탭 구현과 자율형 Harness 검증
 
-**과정:** Open Weight Model과 Hermes Agent를 활용한 Agent Harness Engineering  
-**프로젝트:** AI Work Request Manager v3  
-**실습 환경:** Windows 11 · Docker Desktop · Hermes Agent · OpenRouter · Playwright Runner  
-**학습 목표:** 제8교시 Requests 기능을 보존한 채 Dashboard를 구현하고, Hermes Agent가 새 검증 Harness를 생성하여 **빌드 → 단위·통합 테스트 → E2E → 오류 수정·재검증 → Requests 회귀 테스트 → 반복 검증**을 자율적으로 수행하도록 한다.
+**과정:** Open Weight Model과 Hermes Agent를 활용한 Agent Harness Engineering**프로젝트:** AI Work Request Manager v3**실습 환경:** Windows 11 · Docker Desktop · Hermes Agent · OpenRouter · Playwright Runner**학습 목표:** 제8교시 Requests 기능을 보존한 채 Dashboard를 구현하고, Hermes Agent가 새 검증 Harness를 생성하여 **빌드 → 단위·통합 테스트 → E2E → 오류 수정·재검증 → Requests 회귀 테스트 → 반복 검증**을 자율적으로 수행하도록 한다.
 
 > **선행 조건:** 제7교시의 v3 환경과 제8교시 Requests 구현·검증이 완료되어 있어야 합니다. 이 교시에서는 Docker 컨테이너 재생성, 클린 정리, v2/Reference Project 변경 또는 기존 Requests 구현 삭제를 진행하지 않습니다.
 
 ## 1. 학습 목표와 완료 기준
 
-| 학습 항목 | 수행할 작업 | 완료 기준 |
-|---|---|---|
-| 명세 기반 구현 | 제9교시 계획·Dashboard 명세·UI 지침 확인 | AC09-01~AC09-06 준수 |
-| 결정적 지표 계산 | 상태별·우선순위별 건수를 순수 함수로 산출 | 같은 데이터에서 같은 값, 분포 합계 = 전체 |
-| 데이터 연동 | Requests에서 사용 중인 API를 Dashboard가 그대로 활용 | 등록·수정·상태 변경 후 Dashboard 갱신 |
-| 화면 구현 | 지표 카드·우선순위 분포·상태 필터·빈 상태 | 반응형 및 키보드 접근성 충족 |
-| 자율형 검증 | 신규 `verify-dashboard.sh` 구성 및 실행 | 빌드·단위·통합·E2E 전 단계 PASS |
-| 회귀 방지 | 기존 `verify-requests.sh`를 변경 없이 실행 | 제8교시 AC08-01~06 유지 |
-| 재현성·기록 | 동일 Dashboard Harness 2회 연속 실행 및 증거 작성 | 두 실행 모두 종료 코드 0 |
+| 학습 항목        | 수행할 작업                                          | 완료 기준                                 |
+| ---------------- | ---------------------------------------------------- | ----------------------------------------- |
+| 명세 기반 구현   | 제9교시 계획·Dashboard 명세·UI 지침 확인           | AC09-01~AC09-06 준수                      |
+| 결정적 지표 계산 | 상태별·우선순위별 건수를 순수 함수로 산출           | 같은 데이터에서 같은 값, 분포 합계 = 전체 |
+| 데이터 연동      | Requests에서 사용 중인 API를 Dashboard가 그대로 활용 | 등록·수정·상태 변경 후 Dashboard 갱신   |
+| 화면 구현        | 지표 카드·우선순위 분포·상태 필터·빈 상태         | 반응형 및 키보드 접근성 충족              |
+| 자율형 검증      | 신규 `verify-dashboard.sh` 구성 및 실행            | 빌드·단위·통합·E2E 전 단계 PASS        |
+| 회귀 방지        | 기존 `verify-requests.sh`를 변경 없이 실행         | 제8교시 AC08-01~06 유지                   |
+| 재현성·기록     | 동일 Dashboard Harness 2회 연속 실행 및 증거 작성    | 두 실행 모두 종료 코드 0                  |
 
 **구현 범위:** Dashboard 탭만 추가합니다. Requests 탭, 데이터 구조, 제8교시 검증 증거와 Harness를 가능한 한 그대로 보존합니다. 새로운 차트 라이브러리, 외부 데이터베이스 및 별도 Dashboard 전용 저장소는 필요하지 않습니다.
 
@@ -103,13 +100,13 @@ AI Work Request Manager v3의 Dashboard 탭 구현을 준비합니다.
 
 고정 초기 데이터 3건의 상태는 `todo`, `in_progress`, `done`이 각각 1건이고, 우선순위는 `low`, `medium`, `high`가 각각 1건입니다.
 
-| 지표 | 초기 기대 건수 |
-|---|---:|
-| 전체 (`total`) | 3 |
-| 할 일 (`todo`) | 1 |
-| 진행 중 (`in_progress`) | 1 |
-| 완료 (`done`) | 1 |
-| 우선순위 낮음·보통·높음 | 각각 1 |
+| 지표                      | 초기 기대 건수 |
+| ------------------------- | -------------: |
+| 전체 (`total`)          |              3 |
+| 할 일 (`todo`)          |              1 |
+| 진행 중 (`in_progress`) |              1 |
+| 완료 (`done`)           |              1 |
+| 우선순위 낮음·보통·높음 |         각각 1 |
 
 따라서 기본 상태에서 **전체 = 상태별 건수 합계 = 우선순위별 건수 합계 = 3**입니다. 실제 사용자가 요청을 등록하거나 상태를 변경하면 화면의 값은 달라지지만, 동일 데이터에 대해 위 합계 관계는 유지되어야 합니다. 상태 필터를 적용했을 때는 **필터된 데이터 집합에 대해** 지표와 분포를 동일한 기준으로 계산합니다.
 
@@ -209,31 +206,31 @@ STEP 1의 분석이 완료되면 **같은 제9교시 Hermes Chat**에 아래 프
 
 Hermes Chat의 도구 실행 기록을 보며 에이전트가 구현과 검증을 실제로 수행하는지 확인합니다.
 
-| 관찰할 행동 | 도구·로그 예시 | 의미 |
-|---|---|---|
-| 고정 명세 읽기 | `Read File("dashboard.md")`, `Read File("lesson09-dashboard-plan.md")` | 요구사항 확인 |
-| 계산 모듈 작성 | `Write File("/workspace/client/src/metrics.js")` | 순수 함수 구현 |
-| 화면 연결 | `DashboardTab.tsx`, `App.tsx` 변경 | Dashboard 활성화 |
-| 테스트 추가 | `tests/unit/`, `tests/integration/`, `tests/e2e/dashboard.spec.cjs` | AC09 검증 체계 구성 |
-| 신규 Harness 생성 | `Write File("/workspace/scripts/verify-dashboard.sh")` | 기존 Requests Harness와 독립된 검증 경로 |
-| 검증 실행 | `bash scripts/verify-dashboard.sh` | 빌드·테스트·복원 실행 |
-| 자율 복구 | FAIL 로그 읽기 → `Patch` → 재실행 | 오류 원인에 따른 최소 수정 |
-| 회귀 테스트 | `bash scripts/verify-requests.sh` | 제8교시 기능 유지 확인 |
-| 반복 검증 | 동일 Dashboard Harness 2회 연속 PASS | 재실행 가능성 확인 |
+| 관찰할 행동       | 도구·로그 예시                                                            | 의미                                     |
+| ----------------- | -------------------------------------------------------------------------- | ---------------------------------------- |
+| 고정 명세 읽기    | `Read File("dashboard.md")`, `Read File("lesson09-dashboard-plan.md")` | 요구사항 확인                            |
+| 계산 모듈 작성    | `Write File("/workspace/client/src/metrics.js")`                         | 순수 함수 구현                           |
+| 화면 연결         | `DashboardTab.tsx`, `App.tsx` 변경                                     | Dashboard 활성화                         |
+| 테스트 추가       | `tests/unit/`, `tests/integration/`, `tests/e2e/dashboard.spec.cjs`  | AC09 검증 체계 구성                      |
+| 신규 Harness 생성 | `Write File("/workspace/scripts/verify-dashboard.sh")`                   | 기존 Requests Harness와 독립된 검증 경로 |
+| 검증 실행         | `bash scripts/verify-dashboard.sh`                                       | 빌드·테스트·복원 실행                  |
+| 자율 복구         | FAIL 로그 읽기 → `Patch` → 재실행                                      | 오류 원인에 따른 최소 수정               |
+| 회귀 테스트       | `bash scripts/verify-requests.sh`                                        | 제8교시 기능 유지 확인                   |
+| 반복 검증         | 동일 Dashboard Harness 2회 연속 PASS                                       | 재실행 가능성 확인                       |
 
 실행 로그에 일시적인 FAIL이 보일 수 있습니다. 중요한 것은 **실패 원인을 근거로 수정하고, 같은 검증을 다시 수행하여 최종 결과가 PASS가 되는지**입니다. 실행 중에는 Hermes의 도구 호출을 PowerShell 수동 테스트로 대신하지 않습니다.
 
 ### 대표적인 문제와 해결 방향
 
-| 문제 상황 | 확인할 곳 | 해결 방향 |
-|---|---|---|
-| TypeScript 미사용 import 오류 | 빌드 로그·Dashboard 컴포넌트 | 불필요한 import 제거 후 재빌드 |
-| `ReferenceError`가 E2E의 `waitForFunction`에서 발생 | `tests/e2e/dashboard.spec.cjs` | 브라우저 컨텍스트 밖 변수는 인자로 전달 |
-| `hermes:5174` 접근 실패 | Vite 로그·설정, Harness 로그 | 앱 실행 여부, `allowedHosts`, `strictPort` 확인 |
-| `EADDRINUSE` | 서버 로그·PID 관리 코드 | 기존 서버 종료 여부 및 소유 관계 확인 |
-| `/proc/net/tcp`에서 PID 탐색 오류 | 종료 함수·프로세스 탐색 로그 | 포트 탐색·inode·PID 추출을 구분해 확인, 무한 반복 방지 |
-| E2E 후 시드 개수 불일치 | 데이터 파일·복원 단계·E2E 로그 | 실제 시드 ID `REQ-001`~`REQ-003` 기준 복원 여부 검증 |
-| Requests 회귀 실패 | Requests Harness 로그 | Dashboard 변경의 영향 파악 후 최소 수정 |
+| 문제 상황                                               | 확인할 곳                        | 해결 방향                                                |
+| ------------------------------------------------------- | -------------------------------- | -------------------------------------------------------- |
+| TypeScript 미사용 import 오류                           | 빌드 로그·Dashboard 컴포넌트    | 불필요한 import 제거 후 재빌드                           |
+| `ReferenceError`가 E2E의 `waitForFunction`에서 발생 | `tests/e2e/dashboard.spec.cjs` | 브라우저 컨텍스트 밖 변수는 인자로 전달                  |
+| `hermes:5174` 접근 실패                               | Vite 로그·설정, Harness 로그    | 앱 실행 여부, `allowedHosts`, `strictPort` 확인      |
+| `EADDRINUSE`                                          | 서버 로그·PID 관리 코드         | 기존 서버 종료 여부 및 소유 관계 확인                    |
+| `/proc/net/tcp`에서 PID 탐색 오류                     | 종료 함수·프로세스 탐색 로그    | 포트 탐색·inode·PID 추출을 구분해 확인, 무한 반복 방지 |
+| E2E 후 시드 개수 불일치                                 | 데이터 파일·복원 단계·E2E 로그 | 실제 시드 ID `REQ-001`~`REQ-003` 기준 복원 여부 검증 |
+| Requests 회귀 실패                                      | Requests Harness 로그            | Dashboard 변경의 영향 파악 후 최소 수정                  |
 
 **주의:** 오류가 났다는 이유만으로 테스트 판정을 PASS로 바꾸거나, E2E 검증 조건을 삭제하지 않습니다. 수정 횟수 상한을 넘거나 안전한 복원이 불가능하면 **차단 요인을 명시하고 종료**합니다.
 
@@ -272,15 +269,15 @@ Hermes Chat에 아래의 **읽기 전용 확인 프롬프트**를 입력할 수 
 
 ### 인수 기준 점검표
 
-| 기준 | 확인할 내용 | 검증 방식 |
-|---|---|---|
-| AC09-01 | 지표 건수가 원본 데이터와 정확히 일치 | 계산 단위 테스트 + API 데이터 비교 + E2E |
-| AC09-02 | `low + medium + high = total` | 분포 단위 테스트 + E2E |
-| AC09-03 | 빈 데이터에서 모두 0건, 빈 상태 안내 | 단위·통합 + E2E |
-| AC09-04 | Requests 변경이 Dashboard에 반영 | 통합 + 탭 이동·새로고침 E2E |
-| AC09-05 | 데스크톱·모바일·키보드 접근성 | E2E |
-| AC09-06 | 빌드·관련 단위·통합·E2E 전체 PASS | Harness 및 Runner 종료 코드 |
-| AC08 회귀 | 기존 Requests 기능이 유지됨 | **기존 `verify-requests.sh`** |
+| 기준      | 확인할 내용                           | 검증 방식                                |
+| --------- | ------------------------------------- | ---------------------------------------- |
+| AC09-01   | 지표 건수가 원본 데이터와 정확히 일치 | 계산 단위 테스트 + API 데이터 비교 + E2E |
+| AC09-02   | `low + medium + high = total`       | 분포 단위 테스트 + E2E                   |
+| AC09-03   | 빈 데이터에서 모두 0건, 빈 상태 안내  | 단위·통합 + E2E                         |
+| AC09-04   | Requests 변경이 Dashboard에 반영      | 통합 + 탭 이동·새로고침 E2E             |
+| AC09-05   | 데스크톱·모바일·키보드 접근성       | E2E                                      |
+| AC09-06   | 빌드·관련 단위·통합·E2E 전체 PASS  | Harness 및 Runner 종료 코드              |
+| AC08 회귀 | 기존 Requests 기능이 유지됨           | **기존 `verify-requests.sh`**    |
 
 **정상 완료:** AC09-01~06 PASS, Playwright Runner `status=PASS`, `exitCode=0`, `timedOut=false`, Dashboard Harness 수정 없는 연속 2회 `exit=0`, Requests 회귀 PASS, E2E 후 시드 3건·서비스 정상, 증거 기록 완료.
 

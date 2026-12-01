@@ -1,7 +1,7 @@
 # Hermes Agent Harness Engineering — v2·v3 백업 및 수업 환경 정리 가이드
 
-> **환경:** Windows 11 · PowerShell · Docker Desktop · Docker Compose  
-> **적용 대상:** `D:\hongdonjoo\hermes` 아래의 v2·v3 실습 환경  
+> **환경:** Windows 11 · PowerShell · Docker Desktop · Docker Compose
+> **적용 대상:** `D:\hongdonjoo\hermes` 아래의 v2·v3 실습 환경
 > **목적:** 수업 산출물을 ZIP으로 보관한 다음 실습실 PC에서 수업용 Docker 자원과 Windows 작업 파일을 제거합니다.
 
 ## 1. 작업 개요
@@ -18,11 +18,11 @@
 
 ## 2. 백업 대상 및 범위
 
-| 폴더 | 주요 내용 |
-|---|---|
-| `D:\hongdonjoo\hermes\hermes-training-v2` | v2 Docker Compose 설정 및 관련 파일 |
-| `D:\hongdonjoo\hermes\work-request-manager-v2` | v2 프로젝트 소스 및 실습 결과 |
-| `D:\hongdonjoo\hermes\hermes-training-v3` | v3 Docker Compose 설정 및 관련 파일 |
+| 폴더                                             | 주요 내용                                                |
+| ------------------------------------------------ | -------------------------------------------------------- |
+| `D:\hongdonjoo\hermes\hermes-training-v2`      | v2 Docker Compose 설정 및 관련 파일                      |
+| `D:\hongdonjoo\hermes\work-request-manager-v2` | v2 프로젝트 소스 및 실습 결과                            |
+| `D:\hongdonjoo\hermes\hermes-training-v3`      | v3 Docker Compose 설정 및 관련 파일                      |
 | `D:\hongdonjoo\hermes\work-request-manager-v3` | v3 프로젝트 소스·명세·계획·테스트·Harness·증거 기록 |
 
 아래 명령은 다시 설치할 수 있는 `node_modules`, `dist`, `.vite`, `.git` 하위 내용을 제외합니다. **Docker 볼륨의 내부 데이터(예: Hermes Chat 기록, 모델 설정)는 이 ZIP 백업에 포함되지 않습니다.** 또한 `.env`가 존재하면 ZIP에 포함될 수 있으므로 교육생에게 그대로 배포하지 말고 안전하게 보관합니다.
